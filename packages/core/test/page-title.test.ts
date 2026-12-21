@@ -2,7 +2,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import { compilation } from '../src/scripts/build.js';
 import { config } from '../src/utils/conf.js';
-import { readHtmlTitle, withFixture } from '../test-utils/fixture.js';
+import { findAsset, readHtmlTitle, withFixture } from '../test-utils/fixture.js';
 
 const storbitFixture = {
   'idoc.yml': `
@@ -47,7 +47,7 @@ title: Storbit
 describe('page titles', () => {
   it('keeps Terms of Service on the terms page and uses the homepage h1 for README.md', async () => {
     await withFixture(storbitFixture, async (root) => {
-      const assetPath = (suffix: string) => config.data.asset.find((item) => item.path.endsWith(suffix))!.path;
+      const assetPath = (suffix: string) => findAsset(suffix)!.path;
 
       await compilation(assetPath('docs/terms-of-service.md'));
       await compilation(assetPath('README.md'));
@@ -82,7 +82,7 @@ This page has no heading.
 `.trim(),
       },
       async (root) => {
-        const assetPath = (suffix: string) => config.data.asset.find((item) => item.path.endsWith(suffix))!.path;
+        const assetPath = (suffix: string) => findAsset(suffix)!.path;
         await compilation(assetPath('docs/terms-of-service.md'));
         await compilation(assetPath('docs/no-heading.md'));
 
@@ -110,7 +110,7 @@ Ignored Heading
 `.trim(),
       },
       async (root) => {
-        const custom = config.data.asset.find((item) => item.path.endsWith('docs/custom.md'))!;
+        const custom = findAsset('docs/custom.md')!;
         await compilation(custom.path);
         const html = await fs.readFile(path.join(root, 'dist/custom.html'), 'utf8');
         expect(readHtmlTitle(html)).toBe('Custom Title DemoSite');

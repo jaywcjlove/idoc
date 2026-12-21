@@ -4,6 +4,11 @@ import path from 'path';
 import { cacheCopyiedFiles, config, type Config } from '../src/utils/conf.js';
 import { cacheFile } from '../src/utils/cacheFileStat.js';
 
+export function findAsset(suffix: string) {
+  const normalizedSuffix = suffix.split(/[\\/]/).join('/');
+  return config.data.asset.find((item) => item.path.split(/[\\/]/).join('/').endsWith(normalizedSuffix));
+}
+
 export function readHtmlTitle(html: string) {
   return (
     html

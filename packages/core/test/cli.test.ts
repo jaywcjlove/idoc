@@ -8,7 +8,7 @@ import { init } from '../src/scripts/init.js';
 import { watch } from '../src/scripts/watch.js';
 import { runCli } from '../src/idoc.js';
 import { config } from '../src/utils/conf.js';
-import { withFixture } from '../test-utils/fixture.js';
+import { findAsset, withFixture } from '../test-utils/fixture.js';
 
 async function waitForFile(filepath: string, exists = true) {
   for (let i = 0; i < 40; i++) {
@@ -123,7 +123,7 @@ describe('cli helpers', () => {
           watch();
           expect(spy).toHaveBeenCalled();
 
-          const guide = config.data.asset.find((item) => item.path.endsWith('docs/guide.md'))!.path;
+          const guide = findAsset('docs/guide.md')!.path;
           const guideHtml = path.join(root, 'dist/guide.html');
           const themeCssOut = path.join(root, 'dist/css/main.css');
           const themeJsOut = path.join(root, 'dist/js/copy.js');

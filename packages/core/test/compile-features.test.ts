@@ -3,7 +3,7 @@ import path from 'path';
 import { compilation, compilationAll, copyThemeFileAsset, getOutput } from '../src/scripts/build.js';
 import { createHTML } from '../src/markdown/markdown.js';
 import { config } from '../src/utils/conf.js';
-import { withFixture } from '../test-utils/fixture.js';
+import { findAsset, withFixture } from '../test-utils/fixture.js';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -130,12 +130,12 @@ No table of contents.
       },
       async (root) => {
         const spy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-        const page = config.data.asset.find((item) => item.path.endsWith('docs/page.md'))!;
+        const page = findAsset('docs/page.md')!;
         const html = await createHTML(await fs.readFile(page.path, 'utf8'), page.path, getOutput(page.path));
         expect(html).toBe('');
         spy.mockRestore();
 
-        const plain = config.data.asset.find((item) => item.path.endsWith('docs/plain.md'))!;
+        const plain = findAsset('docs/plain.md')!;
         await compilation(plain.path);
         const plainHtml = await fs.readFile(path.join(root, 'dist/plain.html'), 'utf8');
         expect(plainHtml).toContain('notocs');
@@ -159,7 +159,7 @@ Hidden
 `.trim(),
       },
       async (root) => {
-        const page = config.data.asset.find((item) => item.path.endsWith('docs/hidden-toc.md'))!;
+        const page = findAsset('docs/hidden-toc.md')!;
         await compilation(page.path);
         const html = await fs.readFile(path.join(root, 'dist/hidden-toc.html'), 'utf8');
         expect(html).toContain('Hidden');
@@ -179,7 +179,7 @@ Hidden
         await fs.writeFile(path.join(themeDir, 'markdown.ejs'), '<%= missing.value %>');
         config.data.theme = themeDir;
         const spy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-        const page = config.data.asset.find((item) => item.path.endsWith('docs/broken.md'))!;
+        const page = findAsset('docs/broken.md')!;
         const html = await createHTML(await fs.readFile(page.path, 'utf8'), page.path, getOutput(page.path));
         expect(String(html)).toMatch(/missing|not defined|Error/i);
         spy.mockRestore();
@@ -216,7 +216,7 @@ Hello.
             node.properties = { ...node.properties, 'data-rewritten': 'true' };
           }
         };
-        const custom = config.data.asset.find((item) => item.path.endsWith('docs/custom.md'))!;
+        const custom = findAsset('docs/custom.md')!;
         await compilation(custom.path);
         const html = await fs.readFile(path.join(root, 'dist/custom.html'), 'utf8');
         expect(html).toContain('data-rewritten="true"');

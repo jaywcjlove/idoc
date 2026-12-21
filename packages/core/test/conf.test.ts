@@ -48,7 +48,7 @@ copyAssets:
         expect(config.data.homepage).toBe('https://example.com/storbit/');
         expect(config.data.footer).toContain('1.2.3');
         expect(config.data.logo).toMatchObject({ path: path.join(root, 'logo.png') });
-        expect(config.data.asset.some((item) => item.path.endsWith('shot.png'))).toBe(true);
+        expect(config.data.asset.some((item) => item.path.split(/[\\/]/).pop() === 'shot.png')).toBe(true);
         expect(config.data.readme).toBe(path.join(root, 'README.md'));
 
         const menus = config.getMenuData(path.join(root, 'dist/index.html'));
