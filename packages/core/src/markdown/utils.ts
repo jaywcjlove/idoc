@@ -1,14 +1,25 @@
 import path from 'path';
 import { getCodeString } from 'rehype-rewrite';
-import { Root } from 'hast';
+import { Root, RootContent, ElementContent } from 'hast';
 import { config } from '../utils/conf.js';
 import { type Chapter, getFormatChapter } from '../utils/chapters.js';
 
-export function getTitle(node: Root) {
-  const h1Elm = node.children.find((item) => item.type === 'element' && item.tagName === 'h1');
-  if (h1Elm && h1Elm.type === 'element') {
-    return getCodeString(h1Elm.children).replace(/\n/g, '').trim().slice(0, 120);
+function findTitle(nodes: Array<RootContent | ElementContent> = []): string | undefined {
+  for (const item of nodes) {
+    if (item.type === 'element' && item.tagName === 'h1') {
+      return getCodeString(item.children).replace(/\n/g, '').trim().slice(0, 120);
+    }
+    if ('children' in item && Array.isArray(item.children)) {
+      const title = findTitle(item.children);
+      if (title !== undefined) {
+        return title;
+      }
+    }
   }
+}
+
+export function getTitle(node: Root) {
+  return findTitle(node.children);
 }
 
 export function getDescription(node: Root) {

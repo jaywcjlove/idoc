@@ -18,7 +18,7 @@ import { getCodeString } from 'rehype-rewrite';
 import slug from 'rehype-slug';
 import { remarkAlert } from 'remark-github-blockquote-alert';
 import rehypeTitle from './rehype-title.js';
-import { config, type MenuData, type Config, type SiteGlobalConfig } from '../utils/conf.js';
+import { config, transformLogoOrFavicon, type MenuData, type Config, type SiteGlobalConfig } from '../utils/conf.js';
 import rehypeUrls from './rehype-urls.js';
 import { formatChapters, type Chapter } from '../utils/chapters.js';
 import { addCopyButton } from './copyButton.js';
@@ -199,18 +199,27 @@ export async function createHTML(mdStr: string = '', fromPath: string, toPath: s
   page.prevPage = getPrevOrNextPage('prev', page.prevPage || {}, data.chapters, fromPath, toPath);
   page.nextPage = getPrevOrNextPage('next', page.nextPage || {}, data.chapters, fromPath, toPath);
 
-  config.all = {
+  const pageTitle = (pagetitle || '').replace(/\n/g, '').trim().slice(0, 120);
+  const pageDescription = (description || '').replace(/\n/g, '').trim().slice(0, 120);
+  const pageFooter = page.footer
+    ? String(page.footer)
+        .replace('{{idocVersion}}', config.data.idocVersion || '')
+        .replace('{{idocYear}}', new Date().getFullYear().toString())
+        .replace('{{version}}', config.data.version || '')
+    : config.data.footer || '';
+  // Keep page-level values local so later pages do not inherit the previous title.
+  const pageVars = {
     site: page.site || config.data.site,
     keywords: page.keywords || config.data.keywords,
-    favicon: page.favicon || config.data.favicon,
-    logo: page.logo || config.data.logo,
-    title: page.title || pagetitle.replace(/\n/g, '').trim().slice(0, 120) || config.data.title,
-    description: page.description || description.replace(/\n/g, '').trim().slice(0, 120) || config.data.description,
-    footer: page.footer || config.data.footer || '',
+    favicon: page.favicon ? transformLogoOrFavicon(page.favicon) : config.data.favicon,
+    logo: page.logo ? transformLogoOrFavicon(page.logo) : config.data.logo,
+    title: page.title || pageTitle || config.data.title,
+    description: page.description || pageDescription || config.data.description,
+    footer: pageFooter,
     editButton: page.editButton || config.data.editButton,
     openSource: page.openSource || config.data.openSource,
     page,
-  } as unknown as Config;
+  };
 
   if (config.data.editButton && config.data.editButton.url) {
     data.editButton.label = config.data.editButton.label;
@@ -238,6 +247,7 @@ export async function createHTML(mdStr: string = '', fromPath: string, toPath: s
   const varData: ConfigData = {
     meta: [],
     ...config.all,
+    ...pageVars,
     ...data,
     giscusScript: '',
     menus: data.menus,
