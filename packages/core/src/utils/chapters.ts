@@ -1,5 +1,5 @@
 import path from 'path';
-import { config, isScope } from '../utils/conf.js';
+import { config, isScope, normalizePath } from '../utils/conf.js';
 
 export type Chapter = {
   from?: string;
@@ -28,12 +28,13 @@ export function getFormatChapter(chapter: Record<string, string>, current?: stri
     obj.raw = key.replace(new RegExp(`(\/|\)$`, 'g'), '');
     obj.label = chapter[key];
     obj.isFolder = !obj.to.endsWith('.html') && !/^https?:\/\//.test(key);
-    obj.active = current === obj.to;
+    const currentPath = current ? normalizePath(current) : current;
+    obj.active = currentPath === obj.to;
     if (/^https?:\/\//.test(key)) {
       obj.href = key;
     } else {
       obj.href = path
-        .relative(path.dirname(current), obj.to)
+        .relative(path.dirname(currentPath || ''), obj.to)
         .split(path.sep)
         .join('/')
         // .replace(/\/(README).(html|md|markdown)$/i, '/index.html')

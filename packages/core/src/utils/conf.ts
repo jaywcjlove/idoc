@@ -381,13 +381,18 @@ export function getOutputCurrentPath(current: string) {
   return path.resolve(config.data.output, path.relative(config.data.root, current));
 }
 
-export const isIncludesDocs = (assetPath: string) => assetPath.startsWith(config.data.dir);
+export const isIncludesDocs = (assetPath: string) =>
+  normalizePath(assetPath).startsWith(normalizePath(config.data.dir));
+
+export function normalizePath(filepath: string = '') {
+  return filepath.split(/[\\/]/).join('/');
+}
 
 export function isScope(toPath: string, scope?: string) {
-  if (scope) {
-    scope = scope.split(path.sep).join(path.sep);
-    let relative = path.relative(config.data.output, toPath).split(path.sep).join(path.sep);
-    if (new RegExp(`^${scope.split(path.sep).join(path.sep)}`, 'i').test(relative)) {
+  if (scope && toPath) {
+    const relative = normalizePath(path.relative(config.data.output, toPath));
+    const normalizedScope = normalizePath(scope);
+    if (new RegExp(`^${normalizedScope}`, 'i').test(relative)) {
       return true;
     }
   }
@@ -395,14 +400,15 @@ export function isScope(toPath: string, scope?: string) {
 }
 
 export function isActive(from: string, toPath: string) {
-  from = from.split(path.sep).join(path.sep);
-  toPath = toPath.split(path.sep).join(path.sep);
+  from = normalizePath(from);
+  toPath = normalizePath(toPath);
 
   if (from === toPath) {
     return true;
   }
-  const formatFrom = path.dirname(from).replace(config.data.output, '');
-  const formatToPath = toPath.replace(config.data.output, '');
+  const output = normalizePath(config.data.output);
+  const formatFrom = normalizePath(path.dirname(from)).replace(output, '');
+  const formatToPath = toPath.replace(output, '');
   if (formatFrom && formatToPath.includes(formatFrom)) {
     return true;
   }

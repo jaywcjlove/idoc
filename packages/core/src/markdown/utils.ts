@@ -1,7 +1,7 @@
 import path from 'path';
 import { getCodeString } from 'rehype-rewrite';
 import { Root, RootContent, ElementContent } from 'hast';
-import { config } from '../utils/conf.js';
+import { config, normalizePath } from '../utils/conf.js';
 import { type Chapter, getFormatChapter } from '../utils/chapters.js';
 
 function findTitle(nodes: Array<RootContent | ElementContent> = []): string | undefined {
@@ -48,10 +48,10 @@ export function getPrevOrNextPage(
   const outputPath = path.resolve(config.data.output, htmlPath);
   const outReadme = isOutReadme(mdPath);
   const index = chapters.findIndex((item) => {
-    if (outReadme && item.from === path.resolve(config.data.dir, path.basename(mdPath))) {
+    if (outReadme && normalizePath(item.from) === normalizePath(path.resolve(config.data.dir, path.basename(mdPath)))) {
       return true;
     }
-    return item.from === entirePath;
+    return normalizePath(item.from) === normalizePath(entirePath);
   });
   let result: Chapter = {};
   if (raw && label) {
