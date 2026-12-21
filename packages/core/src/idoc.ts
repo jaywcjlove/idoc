@@ -110,8 +110,17 @@ export async function runCli(argv: string[] = process.argv.slice(2)) {
   }
 }
 
-const entry = process.argv[1] ? path.normalize(path.resolve(process.argv[1])) : '';
-const current = path.normalize(fileURLToPath(import.meta.url));
-if (entry === current) {
+export function isCliEntry(argvPath = process.argv[1], moduleUrl = import.meta.url) {
+  if (!argvPath) {
+    return false;
+  }
+  try {
+    return fs.realpathSync(argvPath) === fs.realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
+
+if (isCliEntry()) {
   runCli();
 }

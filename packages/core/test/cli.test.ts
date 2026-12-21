@@ -1,12 +1,13 @@
 import fs from 'fs-extra';
 import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import inquirer from 'inquirer';
 import chokidar from 'chokidar';
 import { newDoc } from '../src/scripts/new-doc.js';
 import { init } from '../src/scripts/init.js';
 import { watch } from '../src/scripts/watch.js';
-import { runCli } from '../src/idoc.js';
+import { isCliEntry, runCli } from '../src/idoc.js';
 import { config } from '../src/utils/conf.js';
 import { findAsset, withFixture } from '../test-utils/fixture.js';
 
@@ -21,6 +22,24 @@ async function waitForFile(filepath: string, exists = true) {
 }
 
 describe('cli helpers', () => {
+  it('detects CLI entry paths, including npm bin symlinks', async () => {
+    const cliPath = fileURLToPath(new URL('../src/idoc.ts', import.meta.url));
+    const moduleUrl = new URL('../src/idoc.ts', import.meta.url).href;
+    expect(isCliEntry('', moduleUrl)).toBe(false);
+    expect(isCliEntry(cliPath, moduleUrl)).toBe(true);
+    expect(isCliEntry(fileURLToPath(new URL('../src/index.ts', import.meta.url)), moduleUrl)).toBe(false);
+    expect(isCliEntry(path.join(os.tmpdir(), 'idoc-missing-cli'), moduleUrl)).toBe(false);
+
+    const linkDir = await fs.mkdtemp(path.join(os.tmpdir(), 'idoc-cli-link-'));
+    const linkPath = path.join(linkDir, 'idoc');
+    try {
+      await fs.symlink(cliPath, linkPath);
+      expect(isCliEntry(linkPath, moduleUrl)).toBe(true);
+    } finally {
+      await fs.remove(linkDir);
+    }
+  });
+
   it('creates a markdown document and refuses to overwrite it without force', async () => {
     await withFixture({ 'idoc.yml': 'site: DemoSite', 'docs/.keep': '' }, async (root) => {
       const spy = jest.spyOn(console, 'log').mockImplementation(() => undefined);

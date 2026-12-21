@@ -25,7 +25,9 @@ jobs:
       - run: npm run build:doc
 
       - working-directory: examples/document
-        run: cp schema dist
+        run: |
+          mkdir -p dist
+          cp schema dist/
 
       - name: Generate Contributors Images
         uses: jaywcjlove/github-action-contributors@main
