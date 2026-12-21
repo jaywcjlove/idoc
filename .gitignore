@@ -3,6 +3,7 @@ dist
 node_modules
 coverage
 test/out
+packages/core/cli-site/
 
 npm-debug.log*
 lerna-debug.log
