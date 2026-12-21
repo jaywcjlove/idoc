@@ -39,7 +39,7 @@ export async function compilation(filepath: string) {
 
 export async function copyThemeAsset() {
   const assetTemp = await readdirFiles(config.data.theme, {
-    ignored: /\/(\.git)/,
+    ignored: /[\\/](\.git)/,
     exclude: /(\.ejs|\.DS_Store)$/,
   });
 

@@ -3,8 +3,17 @@ import chokidar from 'chokidar';
 import fs from 'fs-extra';
 import { compilation, compilationAll, copyThemeAsset, getOutput, copyThemeFileAsset } from './build.js';
 import * as log from '../utils/log.js';
-import { config, cacheCopyiedFiles } from '../utils/conf.js';
+import { config, cacheCopyiedFiles, normalizePath } from '../utils/conf.js';
 import { cacheFile } from '../utils/cacheFileStat.js';
+
+function isThemeFile(filepath: string) {
+  if (!config.data.theme) {
+    return false;
+  }
+  const theme = normalizePath(config.data.theme);
+  const file = normalizePath(filepath);
+  return file === theme || file.startsWith(`${theme}/`);
+}
 
 export function watch() {
   const watchPaths = [
@@ -22,7 +31,7 @@ export function watch() {
   });
 
   watcher.on('change', async (filepath, stats) => {
-    const isTheme = new RegExp(`^${config.data.theme}`).test(filepath);
+    const isTheme = isThemeFile(filepath);
     // Modify Theme files
     if (config.data.config.conf === filepath) {
       log.log('\x1b[33;1mupdate\x1b[0m')(filepath);
@@ -64,7 +73,7 @@ export function watch() {
   });
   watcher.on('unlink', async (filepath) => {
     watcher.unwatch(filepath);
-    const isTheme = new RegExp(`^${config.data.theme}`).test(filepath);
+    const isTheme = isThemeFile(filepath);
     if (/\.(md|markdown)$/i.test(filepath)) {
       let assetPath = getOutput(filepath);
       await fs.remove(assetPath);

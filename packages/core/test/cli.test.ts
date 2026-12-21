@@ -160,6 +160,7 @@ describe('cli helpers', () => {
 
           await handlers.unlink(path.join(config.data.theme!, 'css/main.css'));
           await waitForFile(themeCssOut, false);
+          expect(await fs.pathExists(path.join(config.data.theme!, 'css/main.css'))).toBe(true);
 
           await handlers.unlink(extra);
           await waitForFile(path.join(root, 'dist/extra.txt'), false);
