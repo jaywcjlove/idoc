@@ -88,6 +88,7 @@ site: DemoSite
 homepage: https://example.com/docs/
 `.trim(),
         'docs/guide.md': 'Guide\n===\n',
+        'docs/api/install.md': 'Install\n===\n',
         'docs/logo.png': PNG,
       },
       async (root) => {
@@ -96,7 +97,9 @@ homepage: https://example.com/docs/
         await createSitemap();
         const sitemap = await fs.readFile(path.join(root, 'dist/sitemap.txt'), 'utf8');
         expect(sitemap).toContain('https://example.com/docs/guide.html');
+        expect(sitemap).toContain('https://example.com/docs/api/install.html');
         expect(sitemap).not.toContain('logo.png');
+        expect(sitemap).not.toMatch(/https:\/\/example\.com\/[A-Za-z]:\//);
       },
     );
   });

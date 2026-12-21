@@ -20,8 +20,8 @@ export async function createSitemap() {
       .map(({ path: rawPath }) => {
         if (!/\.(md|markdown)/.test(rawPath)) return;
         const myURL = new URL(homepage);
-        const outputRaw = path.relative(output, getOutput(rawPath));
-        myURL.pathname = path.resolve(myURL.pathname, outputRaw);
+        const outputRaw = path.relative(output, getOutput(rawPath)).split(path.sep).join('/');
+        myURL.pathname = path.posix.join(myURL.pathname, outputRaw);
         return myURL.href;
       })
       .filter(Boolean);
