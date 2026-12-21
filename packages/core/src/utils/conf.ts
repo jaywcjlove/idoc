@@ -13,7 +13,7 @@ import { isAbsoluteURL, isOutReadme } from '../markdown/utils.js';
 import * as log from '../utils/log.js';
 import { cacheFile } from './cacheFileStat.js';
 
-const require = createRequire(import.meta.url);
+const requireModule = createRequire(import.meta.url);
 
 export type LogoOrFavicon = {
   href?: string;
@@ -198,7 +198,7 @@ export class Conf {
     const defaultDocsPath = path.resolve(process.cwd(), 'docs');
     const defaultOutputPath = path.resolve(process.cwd(), 'dist');
     const idocPkgPath = fileURLToPath(new URL('../../package.json', import.meta.url));
-    const idocPkg = require(idocPkgPath);
+    const idocPkg = requireModule(idocPkgPath);
 
     this.data = merge(this.data, data || {}, {
       dir: data?.dir ? path.resolve(this.data.root, data.dir) : this.data.dir || defaultDocsPath,

@@ -32,7 +32,7 @@
   "scripts": {
     "watch": "tsbb watch",
     "build": "tsbb build",
-    "test": "tsbb test",
+    "test": "tsbb test --watchAll=false",
     "coverage": "tsbb test --coverage --bail",
     "type-check": "tsc --noEmit"
   },
@@ -50,6 +50,8 @@
       "<rootDir>/src/**/*.{tsx,ts}"
     ],
     "coverageReporters": [
+      "text",
+      "text-summary",
       "lcov",
       "json-summary"
     ],

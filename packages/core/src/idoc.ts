@@ -51,19 +51,21 @@ function outputHelp() {
   console.log(helpStr);
 }
 
-const argvs = minimist(process.argv.slice(2));
-if (argvs.h || argvs.help) {
-  outputHelp();
-  process.exit(0);
-}
+export async function runCli(argv: string[] = process.argv.slice(2)) {
+  const argvs = minimist(argv);
+  if (argvs.h || argvs.help) {
+    outputHelp();
+    process.exit(0);
+    return;
+  }
 
-(async () => {
   try {
     if (argvs.v || argvs.version) {
       const pkgpath = fileURLToPath(new URL('../package.json', import.meta.url));
       const { version } = await fs.readJSON(pkgpath);
       console.log(` \x1b[35midoc\x1b[0m v${version}\n`);
       process.exit(0);
+      return;
     }
 
     argvs.output = argvs.o = argvs.output || argvs.o;
@@ -106,4 +108,10 @@ if (argvs.h || argvs.help) {
     console.log(` \x1b[31midoc:\x1b[0m`, error);
     process.exit(1);
   }
-})();
+}
+
+const entry = process.argv[1] ? path.normalize(path.resolve(process.argv[1])) : '';
+const current = path.normalize(fileURLToPath(import.meta.url));
+if (entry === current) {
+  runCli();
+}

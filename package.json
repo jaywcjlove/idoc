@@ -19,6 +19,8 @@
     "build": "lerna exec --scope idoc -- npm run build",
     "build:doc": "lerna exec --scope document -- npm run build",
     "type-check": "lerna exec --scope idoc -- npm run type-check",
+    "test": "lerna exec --scope idoc -- npm test",
+    "coverage": "lerna exec --scope idoc -- npm run coverage",
     "version": "lerna version --exact --force-publish --no-push --no-git-tag-version",
     "prettier": "prettier --write --ignore-unknown \"**/*.{js,ts,css,json}\"",
     "clean": "lerna clean --yes",
